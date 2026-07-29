@@ -1,0 +1,26 @@
+export const dummyRequests = [
+  {
+    id: "req-101",
+    petId: "1",
+    petName: "Milo",
+    petCategory: "Dog",
+    petImage: "https://images.unsplash.com/photo-1552053831-71594a27632d?auto=format&fit=crop&q=80&w=800",
+    phone: "+880 1700-112233",
+    address: "Kazla, Rajshahi",
+    notes: "I have a big backyard and plenty of time to play with Milo.",
+    status: "Pending",
+    createdAt: "2026-07-28",
+  },
+  {
+    id: "req-102",
+    petId: "4",
+    petName: "Oliver",
+    petCategory: "Rabbit",
+    petImage: "https://images.unsplash.com/photo-1585110396000-c9ffd4e4b308?auto=format&fit=crop&q=80&w=800",
+    phone: "+880 1800-445566",
+    address: "Dhanmondi, Dhaka",
+    notes: "Looking for a rabbit companion for my younger sister.",
+    status: "Approved",
+    createdAt: "2026-07-20",
+  },
+];
