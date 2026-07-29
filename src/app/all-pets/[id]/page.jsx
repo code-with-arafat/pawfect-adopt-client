@@ -1,24 +1,23 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useParams, useRouter } from "next/navigation";
 import Link from "next/link";
-import { dummyPets } from "@/data/pets";
 import { useAuth } from "@/context/AuthContext";
+import axiosPublic from "@/lib/axios";
 import toast from "react-hot-toast";
 import { 
   MapPin, 
   Calendar, 
   Heart, 
   ArrowLeft, 
-  CheckCircle, 
   X, 
   Phone, 
   Home, 
-  FileText, 
   User, 
   Mail,
-  ShieldCheck
+  ShieldCheck,
+  Loader2
 } from "lucide-react";
 
 export default function PetDetailsPage() {
@@ -26,11 +25,30 @@ export default function PetDetailsPage() {
   const router = useRouter();
   const { user } = useAuth();
   
+  const [pet, setPet] = useState(null);
+  const [loading, setLoading] = useState(true);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [submitting, setSubmitting] = useState(false);
 
-  // Find pet from dummy dataset
-  const pet = dummyPets.find((p) => p.id === id) || dummyPets[0]; // Fallback to first pet if not found
+  // Fetch single pet details from backend
+  useEffect(() => {
+    if (!id) return;
+
+    const fetchPetDetails = async () => {
+      try {
+        setLoading(true);
+        const res = await axiosPublic.get(`/pets/${id}`);
+        setPet(res.data);
+      } catch (error) {
+        console.error("Error fetching pet details:", error);
+        toast.error("Failed to load pet details!");
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchPetDetails();
+  }, [id]);
 
   // Handle Adopt Button Click
   const handleOpenModal = () => {
@@ -42,23 +60,62 @@ export default function PetDetailsPage() {
   };
 
   // Handle Form Submission
-  const handleSubmitRequest = (e) => {
+  const handleSubmitRequest = async (e) => {
     e.preventDefault();
     const form = e.target;
-    const phone = form.phone.value;
-    const address = form.address.value;
-    const notes = form.notes.value;
+
+    const requestData = {
+      petId: pet._id,
+      petName: pet.name,
+      petImage: pet.image,
+      petCategory: pet.category,
+      applicantName: user?.displayName || "Anonymous User",
+      applicantEmail: user?.email,
+      phone: form.phone.value,
+      address: form.address.value,
+      notes: form.notes.value,
+      ownerEmail: pet.addedByEmail || "",
+    };
 
     setSubmitting(true);
 
-    // Simulated API call
-    setTimeout(() => {
-      toast.success(`Adoption request submitted for ${pet.name}!`);
+    try {
+      const res = await axiosPublic.post("/adoption-requests", requestData);
+
+      if (res.data.insertedId || res.data.acknowledged) {
+        toast.success(`Adoption request submitted for ${pet.name}!`);
+        setIsModalOpen(false);
+        form.reset();
+      }
+    } catch (error) {
+      console.error("Error submitting adoption request:", error);
+      toast.error("Failed to submit request. Please try again!");
+    } finally {
       setSubmitting(false);
-      setIsModalOpen(false);
-      form.reset();
-    }, 1000);
+    }
   };
+
+  if (loading) {
+    return (
+      <div className="min-h-[70vh] flex items-center justify-center">
+        <Loader2 className="w-8 h-8 text-emerald-600 animate-spin" />
+      </div>
+    );
+  }
+
+  if (!pet) {
+    return (
+      <div className="min-h-[70vh] flex flex-col items-center justify-center gap-4">
+        <h2 className="text-xl font-bold text-gray-700">Pet Not Found!</h2>
+        <Link
+          href="/all-pets"
+          className="px-4 py-2 bg-emerald-600 text-white rounded-xl text-sm font-semibold hover:bg-emerald-700 transition-colors"
+        >
+          Back to All Pets
+        </Link>
+      </div>
+    );
+  }
 
   return (
     <div className="min-h-screen bg-gray-50 py-10 px-4 sm:px-6 lg:px-8">
@@ -140,7 +197,7 @@ export default function PetDetailsPage() {
               className={`w-full py-3.5 px-6 rounded-2xl font-bold text-sm transition-all flex items-center justify-center gap-2 shadow-lg ${
                 pet.adopted
                   ? "bg-gray-200 text-gray-500 cursor-not-allowed shadow-none"
-                  : "bg-emerald-600 hover:bg-emerald-700 text-white shadow-emerald-200"
+                  : "bg-emerald-600 hover:bg-emerald-700 text-white shadow-emerald-200 cursor-pointer"
               }`}
             >
               <Heart className="w-5 h-5 fill-current" />
@@ -260,9 +317,16 @@ export default function PetDetailsPage() {
                 <button
                   type="submit"
                   disabled={submitting}
-                  className="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-semibold py-3 rounded-xl transition-all shadow-md shadow-emerald-200 text-sm disabled:opacity-50"
+                  className="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-semibold py-3 rounded-xl transition-all shadow-md shadow-emerald-200 text-sm disabled:opacity-50 flex items-center justify-center gap-2 cursor-pointer"
                 >
-                  {submitting ? "Submitting Application..." : "Submit Application"}
+                  {submitting ? (
+                    <>
+                      <Loader2 className="w-4 h-4 animate-spin" />
+                      <span>Submitting Application...</span>
+                    </>
+                  ) : (
+                    <span>Submit Application</span>
+                  )}
                 </button>
               </div>
 

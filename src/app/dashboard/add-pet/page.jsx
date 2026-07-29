@@ -3,6 +3,7 @@
 import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { useAuth } from "@/context/AuthContext";
+import axiosPublic from "@/lib/axios";
 import toast from "react-hot-toast";
 import { 
   PlusCircle, 
@@ -10,7 +11,6 @@ import {
   MapPin, 
   Calendar, 
   Image as ImageIcon, 
-  FileText, 
   Tag, 
   Heart,
   Loader2 
@@ -29,7 +29,7 @@ function AddPetPage() {
     }
   }, [user, authLoading, router]);
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
     const form = e.target;
     
@@ -43,20 +43,28 @@ function AddPetPage() {
       image: form.image.value,
       shortDescription: form.shortDescription.value,
       addedByEmail: user?.email,
-      addedByName: user?.displayName,
+      addedByName: user?.displayName || "User",
       adopted: false,
       createdAt: new Date().toISOString(),
     };
 
     setSubmitting(true);
 
-    // Simulated API call / Local save
-    setTimeout(() => {
-      toast.success(`${petData.name} has been successfully added for adoption!`);
+    try {
+      // Direct API hit to Express/MongoDB backend
+      const res = await axiosPublic.post("/pets", petData);
+      
+      if (res.data.insertedId || res.data.acknowledged) {
+        toast.success(`${petData.name} has been successfully added for adoption!`);
+        form.reset();
+        router.push("/all-pets");
+      }
+    } catch (error) {
+      console.error("Error adding pet:", error);
+      toast.error("Failed to add pet. Please try again!");
+    } finally {
       setSubmitting(false);
-      form.reset();
-      router.push("/all-pets");
-    }, 1200);
+    }
   };
 
   if (authLoading) {
@@ -227,7 +235,7 @@ function AddPetPage() {
             <button
               type="submit"
               disabled={submitting}
-              className="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-semibold py-3.5 rounded-xl transition-all shadow-md shadow-emerald-200 text-sm flex items-center justify-center gap-2 disabled:opacity-50"
+              className="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-semibold py-3.5 rounded-xl transition-all shadow-md shadow-emerald-200 text-sm flex items-center justify-center gap-2 disabled:opacity-50 cursor-pointer"
             >
               {submitting ? (
                 <>

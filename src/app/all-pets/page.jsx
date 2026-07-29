@@ -1,32 +1,59 @@
 "use client";
 
-import { useState, useMemo } from "react";
+import { useState, useEffect, useMemo } from "react";
 import Link from "next/link";
-import { dummyPets } from "@/data/pets";
-import { Search, Filter, ArrowUpDown, MapPin, Calendar, Heart, Dog } from "lucide-react";
+import axiosPublic from "@/lib/axios";
+import { Search, Filter, ArrowUpDown, MapPin, Calendar, Heart, Dog, Loader2 } from "lucide-react";
 
 export default function AllPetsPage() {
+  const [pets, setPets] = useState([]);
+  const [loading, setLoading] = useState(true);
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedCategory, setSelectedCategory] = useState("All");
   const [sortByAge, setSortByAge] = useState("default");
 
   const categories = ["All", "Dog", "Cat", "Rabbit", "Bird"];
 
+  // Backend API থেকে ডাটা লোড করা
+  useEffect(() => {
+    const fetchPets = async () => {
+      try {
+        setLoading(true);
+        const res = await axiosPublic.get("/pets");
+        setPets(res.data);
+      } catch (error) {
+        console.error("Failed to fetch pets:", error);
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchPets();
+  }, []);
+
   // Filter and Sort logic
   const filteredPets = useMemo(() => {
-    return dummyPets
+    return pets
       .filter((pet) => {
-        const matchesSearch = pet.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-                              pet.breed.toLowerCase().includes(searchQuery.toLowerCase());
+        const petName = pet.name || "";
+        const petBreed = pet.breed || "";
+        const matchesSearch =
+          petName.toLowerCase().includes(searchQuery.toLowerCase()) ||
+          petBreed.toLowerCase().includes(searchQuery.toLowerCase());
+
         const matchesCategory = selectedCategory === "All" || pet.category === selectedCategory;
+
         return matchesSearch && matchesCategory;
       })
       .sort((a, b) => {
-        if (sortByAge === "lowToHigh") return a.age - b.age;
-        if (sortByAge === "highToLow") return b.age - a.age;
+        const ageA = parseFloat(a.age) || 0;
+        const ageB = parseFloat(b.age) || 0;
+
+        if (sortByAge === "lowToHigh") return ageA - ageB;
+        if (sortByAge === "highToLow") return ageB - ageA;
         return 0;
       });
-  }, [searchQuery, selectedCategory, sortByAge]);
+  }, [pets, searchQuery, selectedCategory, sortByAge]);
 
   return (
     <div className="min-h-screen bg-gray-50 py-10 px-4 sm:px-6 lg:px-8">
@@ -93,18 +120,24 @@ export default function AllPetsPage() {
           </div>
         </div>
 
-        {/* Pets Grid */}
-        {filteredPets.length > 0 ? (
+        {/* Loading Spinner State */}
+        {loading ? (
+          <div className="min-h-[40vh] flex flex-col items-center justify-center text-gray-400">
+            <Loader2 className="w-8 h-8 animate-spin text-emerald-600 mb-2" />
+            <p className="text-xs font-semibold text-gray-500">Fetching pets from database...</p>
+          </div>
+        ) : filteredPets.length > 0 ? (
+          /* Pets Grid */
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
             {filteredPets.map((pet) => (
               <div
-                key={pet.id}
+                key={pet._id}
                 className="bg-white rounded-2xl overflow-hidden shadow-sm hover:shadow-md transition-all border border-gray-100 flex flex-col group"
               >
                 {/* Image Container */}
                 <div className="relative h-52 w-full bg-gray-100 overflow-hidden">
                   <img
-                    src={pet.image}
+                    src={pet.image || "https://images.unsplash.com/photo-1543466835-00a7907e9de1"}
                     alt={pet.name}
                     className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
                   />
@@ -125,24 +158,26 @@ export default function AllPetsPage() {
                   <div>
                     <div className="flex items-center justify-between mb-1">
                       <h3 className="text-xl font-bold text-gray-900">{pet.name}</h3>
-                      <span className="text-xs font-medium text-emerald-600 bg-emerald-50 px-2 py-0.5 rounded-md">
-                        {pet.breed}
-                      </span>
+                      {pet.breed && (
+                        <span className="text-xs font-medium text-emerald-600 bg-emerald-50 px-2 py-0.5 rounded-md">
+                          {pet.breed}
+                        </span>
+                      )}
                     </div>
 
                     <p className="text-xs text-gray-500 line-clamp-2 mt-2 leading-relaxed">
-                      {pet.shortDescription}
+                      {pet.shortDescription || pet.description}
                     </p>
 
                     {/* Meta info */}
                     <div className="flex items-center gap-4 text-xs text-gray-500 mt-4 pt-3 border-t border-gray-100">
                       <div className="flex items-center gap-1">
                         <MapPin className="w-3.5 h-3.5 text-gray-400" />
-                        <span>{pet.location}</span>
+                        <span>{pet.location || "Location N/A"}</span>
                       </div>
                       <div className="flex items-center gap-1">
                         <Calendar className="w-3.5 h-3.5 text-gray-400" />
-                        <span>{pet.age} {pet.age === 1 ? "Year" : "Years"} old</span>
+                        <span>{pet.age} {typeof pet.age === "number" && pet.age === 1 ? "Year" : "Years"} old</span>
                       </div>
                     </div>
                   </div>
@@ -150,7 +185,7 @@ export default function AllPetsPage() {
                   {/* Action Button */}
                   <div className="mt-5">
                     <Link
-                      href={`/all-pets/${pet.id}`}
+                      href={`/all-pets/${pet._id}`}
                       className="w-full inline-flex items-center justify-center gap-2 bg-emerald-50 hover:bg-emerald-600 text-emerald-700 hover:text-white font-semibold py-2.5 rounded-xl transition-all text-sm"
                     >
                       <span>View Details</span>
