@@ -3,7 +3,7 @@ import { Frown, Home } from "lucide-react";
 
 export default function NotFound() {
   return (
-    <div className="min-h-[70vh] flex flex-col items-center justify-center px-4 text-center">
+    <div className="min-h-[70vh] flex flex-col items-center justify-center px-4 text-center bg-white">
       <div className="bg-emerald-50 p-6 rounded-full mb-6 text-emerald-600">
         <Frown className="w-16 h-16" />
       </div>
