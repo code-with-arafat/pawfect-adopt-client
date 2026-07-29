@@ -2,14 +2,13 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { Dog, Menu, X, User, LogOut, Heart, PlusCircle, LayoutDashboard } from "lucide-react";
+import { useAuth } from "@/context/AuthContext";
+import { Dog, Menu, X, User, LogOut, LayoutDashboard } from "lucide-react";
 
 export default function Navbar() {
   const [isOpen, setIsOpen] = useState(false);
   const [profileOpen, setProfileOpen] = useState(false);
-
-  // পরে Firebase Auth দিয়ে এটি ডাইনামিক করা হবে
-  const [user, setUser] = useState(null); // Simulated user: { name: "Arafat", email: "arafat@gmail.com" }
+  const { user, logoutUser } = useAuth();
 
   const navLinks = [
     { name: "Home", href: "/" },
@@ -45,14 +44,17 @@ export default function Navbar() {
           {/* Right Action Items */}
           <div className="hidden md:flex items-center gap-4">
             {user ? (
-              /* Profile Dropdown */
               <div className="relative">
                 <button
                   onClick={() => setProfileOpen(!profileOpen)}
                   className="flex items-center gap-2 bg-emerald-50 text-emerald-700 px-3 py-1.5 rounded-full border border-emerald-200 hover:bg-emerald-100 transition-all"
                 >
-                  <User className="w-4 h-4" />
-                  <span className="text-sm font-semibold">{user.name}</span>
+                  {user.photoURL ? (
+                    <img src={user.photoURL} alt={user.displayName} className="w-6 h-6 rounded-full object-cover" />
+                  ) : (
+                    <User className="w-4 h-4" />
+                  )}
+                  <span className="text-sm font-semibold">{user.displayName || "User"}</span>
                 </button>
 
                 {profileOpen && (
@@ -67,7 +69,7 @@ export default function Navbar() {
                     </Link>
                     <button
                       onClick={() => {
-                        setUser(null);
+                        logoutUser();
                         setProfileOpen(false);
                       }}
                       className="w-full flex items-center gap-2 px-4 py-2 text-sm text-red-600 hover:bg-red-50 text-left"
@@ -79,7 +81,6 @@ export default function Navbar() {
                 )}
               </div>
             ) : (
-              /* Login Button */
               <Link
                 href="/login"
                 className="bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-medium px-5 py-2 rounded-full transition-all shadow-md shadow-emerald-200"
@@ -117,7 +118,10 @@ export default function Navbar() {
           <div className="pt-2 border-t border-gray-100">
             {user ? (
               <button
-                onClick={() => setUser(null)}
+                onClick={() => {
+                  logoutUser();
+                  setIsOpen(false);
+                }}
                 className="w-full text-left text-red-600 font-medium py-1"
               >
                 Logout
