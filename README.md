@@ -1,36 +1,40 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://github.com/vercel/next.js/tree/canary/packages/create-next-app).
+# 🐾 PawfectAdopt — Pet Adoption & Rescue Platform
 
-## Getting Started
+PawfectAdopt is a full-stack web application designed to connect lovable pets with caring homes. The platform simplifies the pet adoption process, allowing pet owners to list pets for adoption while giving potential adopters an easy way to explore, filter, and apply for adoption.
+---
 
-First, run the development server:
+## ✨ Features at a Glance
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
-```
+### 🐶 For Adopters
+* **Browse & Filter Pets:** Explore available pets with real-time category filtering (Dogs, Cats, Birds, etc.) and search functionality.
+* **Pet Details:** View comprehensive information about each pet, including age, location, and adoption guidelines.
+* **Seamless Applications:** Submit adoption requests directly from the pet details page.
+* **Adopter Dashboard:** Track all submitted adoption requests and monitor their status (`Pending`, `Approved`, or `Rejected`) in real-time.
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+### 🏠 For Pet Owners / Listings
+* **List a Pet:** Easily add new pets for adoption with detailed descriptions and images.
+* **Manage Listings:** Access a dedicated dashboard (`My Added Pets`) to oversee all posted pets.
+* **Owner Requests Inbox:** Review incoming adoption applications specifically for your listed pets.
+* **Approve or Reject Applications:** Take action on pending adoption requests with instant status updates.
 
-You can start editing the page by modifying `app/page.js`. The page auto-updates as you edit the file.
+### 🔐 Security & User Experience
+* **Authentication:** Secure user login and signup with protected dashboard routes.
+* **Responsive UI:** Modern, clean, and intuitive layout built for desktop, tablet, and mobile browsers.
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+---
 
-## Learn More
+## 🛠️ Tech Stack
 
-To learn more about Next.js, take a look at the following resources:
+### Frontend
+* **Framework:** Next.js (App Router)
+* **Styling:** Tailwind CSS
+* **Icons & Notifications:** Lucide React, React Hot Toast
+* **State Management:** React Context API (Auth Context)
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+### Backend
+* **Runtime:** Node.js & Express.js
+* **Database:** MongoDB (Native Node Driver)
+* **Environment Management:** Dotenv
+* **CORS Handling:** Cors middleware
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+---

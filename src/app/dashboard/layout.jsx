@@ -9,6 +9,7 @@ import {
   PlusCircle, 
   HeartHandshake, 
   Dog, 
+  Inbox, // <-- New Icon Added for Adoption Requests received
   Home, 
   LogOut, 
   Loader2,
@@ -60,14 +61,20 @@ export default function DashboardLayout({ children }) {
       icon: PlusCircle,
     },
     {
+      name: "My Added Pets",
+      href: "/dashboard/my-pets",
+      icon: Dog,
+    },
+    {
       name: "My Requests",
       href: "/dashboard/my-requests",
       icon: HeartHandshake,
     },
+    // NEW: Adoption Requests for pets uploaded by this user
     {
-      name: "My Added Pets",
-      href: "/dashboard/my-pets",
-      icon: Dog,
+      name: "Adoption Requests",
+      href: "/dashboard/adoption-requests",
+      icon: Inbox,
     },
   ];
 

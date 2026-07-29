@@ -4,7 +4,7 @@ import { useState, useEffect } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useAuth } from "@/context/AuthContext";
-import { dummyRequests } from "@/data/myRequests";
+import axiosPublic from "@/lib/axios";
 import toast from "react-hot-toast";
 import { 
   HeartHandshake, 
@@ -22,27 +22,57 @@ import {
 export default function MyRequestsPage() {
   const { user, loading: authLoading } = useAuth();
   const router = useRouter();
-  const [requests, setRequests] = useState(dummyRequests);
+  const [requests, setRequests] = useState([]);
+  const [loading, setLoading] = useState(true);
 
-  // Protected route check
+  // Protected route check & Fetch user's adoption requests
   useEffect(() => {
     if (!authLoading && !user) {
       toast.error("Please login to view your adoption requests!");
       router.push("/login");
+      return;
+    }
+
+    if (user?.email) {
+      const fetchMyRequests = async () => {
+        try {
+          setLoading(true);
+          const res = await axiosPublic.get(`/my-requests?email=${user.email}`);
+          setRequests(res.data);
+        } catch (error) {
+          console.error("Error fetching requests:", error);
+          toast.error("Failed to load your adoption requests!");
+        } finally {
+          setLoading(false);
+        }
+      };
+
+      fetchMyRequests();
     }
   }, [user, authLoading, router]);
 
   // Cancel / Delete request handler
-  const handleCancelRequest = (id, petName) => {
-    const confirmCancel = window.confirm(`Are you sure you want to cancel the request for ${petName}?`);
-    if (confirmCancel) {
-      const updated = requests.filter((req) => req.id !== id);
-      setRequests(updated);
-      toast.success(`Adoption request for ${petName} was canceled.`);
+  const handleCancelRequest = async (id, petName) => {
+    const confirmCancel = window.confirm(
+      `Are you sure you want to cancel the request for ${petName}?`
+    );
+    if (!confirmCancel) return;
+
+    try {
+      const res = await axiosPublic.delete(`/adoption-requests/${id}`);
+
+      if (res.data.deletedCount > 0 || res.data.acknowledged) {
+        const updated = requests.filter((req) => req._id !== id);
+        setRequests(updated);
+        toast.success(`Adoption request for ${petName} was canceled.`);
+      }
+    } catch (error) {
+      console.error("Error canceling request:", error);
+      toast.error("Failed to cancel request. Please try again!");
     }
   };
 
-  if (authLoading) {
+  if (authLoading || loading) {
     return (
       <div className="min-h-[70vh] flex items-center justify-center">
         <Loader2 className="w-8 h-8 text-emerald-600 animate-spin" />
@@ -97,7 +127,7 @@ export default function MyRequestsPage() {
                 {/* Table Body */}
                 <tbody className="divide-y divide-gray-100 text-sm">
                   {requests.map((req) => (
-                    <tr key={req.id} className="hover:bg-gray-50/50 transition-colors">
+                    <tr key={req._id} className="hover:bg-gray-50/50 transition-colors">
                       
                       {/* Pet Info */}
                       <td className="py-4 px-6">
@@ -137,7 +167,11 @@ export default function MyRequestsPage() {
                       <td className="py-4 px-6 text-xs text-gray-500 whitespace-nowrap">
                         <div className="flex items-center gap-1.5">
                           <Calendar className="w-3.5 h-3.5 text-gray-400" />
-                          <span>{req.createdAt}</span>
+                          <span>
+                            {req.createdAt
+                              ? new Date(req.createdAt).toLocaleDateString()
+                              : "N/A"}
+                          </span>
                         </div>
                       </td>
 
@@ -163,8 +197,8 @@ export default function MyRequestsPage() {
                       {/* Action */}
                       <td className="py-4 px-6 text-right whitespace-nowrap">
                         <button
-                          onClick={() => handleCancelRequest(req.id, req.petName)}
-                          className="p-2 rounded-xl text-gray-400 hover:text-red-600 hover:bg-red-50 transition-all"
+                          onClick={() => handleCancelRequest(req._id, req.petName)}
+                          className="p-2 rounded-xl text-gray-400 hover:text-red-600 hover:bg-red-50 transition-all cursor-pointer"
                           title="Cancel Application"
                         >
                           <Trash2 className="w-4 h-4" />
