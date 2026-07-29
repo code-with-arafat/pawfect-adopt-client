@@ -62,7 +62,7 @@ export default function DashboardLayout({ children }) {
     },
     {
       name: "My Added Pets",
-      href: "/dashboard/my-pets",
+      href: "/dashboard/my-listings",
       icon: Dog,
     },
     {
