@@ -10,12 +10,13 @@ export default function Navbar() {
   const [profileOpen, setProfileOpen] = useState(false);
   const { user, logoutUser } = useAuth();
 
+  // ইউজার লগইন আছে কি না তার ওপর ভিত্তি করে নেভিগেশন লিংক ফিল্টার করা
   const navLinks = [
-    { name: "Home", href: "/" },
-    { name: "All Pets", href: "/all-pets" },
-    { name: "My Requests", href: "/dashboard/my-requests" },
-    { name: "Add Pet", href: "/dashboard/add-pet" },
-  ];
+    { name: "Home", href: "/", showAlways: true },
+    { name: "All Pets", href: "/all-pets", showAlways: true },
+    { name: "My Requests", href: "/dashboard/my-requests", protected: true },
+    { name: "Add Pet", href: "/dashboard/add-pet", protected: true },
+  ].filter((link) => link.showAlways || (user && link.protected));
 
   return (
     <header className="sticky top-0 z-50 bg-white/80 backdrop-blur-md border-b border-gray-100 shadow-sm">
